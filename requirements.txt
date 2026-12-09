@@ -1,0 +1,8 @@
+numpy
+pandas
+xarray
+zarr
+gcsfs
+matplotlib
+pyyaml
+pytest

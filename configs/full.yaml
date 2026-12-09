@@ -1,0 +1,16 @@
+leads_days: [1, 3, 5, 10]
+tune: {year: 2016, every_days: 4}
+test: {year: 2020, every_days: 2}
+# dates re-run with our own GNN setup and compared with the published forecasts
+check_dates: ["2020-01-15", "2020-05-14", "2020-09-13"]
+
+k_fine: 40          # radial wavenumber; >= 40 is finer than ~1000 km at the equator
+k_max: 180          # highest wavenumber scored (grid limit)
+gain_cap: 3.0
+rmse_budget: 0.05   # P1/P2 may worsen 2016 RMSE by at most 5%
+
+unsharp_lambda: [0, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
+unsharp_sigma: [0.5, 0.75, 1.0, 1.5, 2.0, 3.0]          # grid cells (degrees)
+wiener_K: [0, 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0]
+
+bootstrap: {n: 10000, block: 5, seed: 0}

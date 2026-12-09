@@ -1,0 +1,8 @@
+*.pdf
+data_cache/
+outputs/
+logs/
+.venv/
+__pycache__/
+.pytest_cache/
+slurm/env.sh
