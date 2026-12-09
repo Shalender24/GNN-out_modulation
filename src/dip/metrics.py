@@ -18,8 +18,10 @@ def acc(fc_anom, tr_anom):
 
 
 def retention(S_fc, S_tr, k0, k1):
-    """Mean small-scale power ratio: 1 ideal, <1 blurred, >1 too rough."""
-    return (S_fc[..., k0:k1 + 1] / S_tr[..., k0:k1 + 1]).mean(-1)
+    """Power in wavenumbers k0..k1-1, forecast over truth: 1 ideal, <1 blurred, >1 too rough.
+
+    A ratio of summed power, so near-empty bins cannot dominate."""
+    return S_fc[..., k0:k1].sum(-1) / S_tr[..., k0:k1].sum(-1)
 
 
 def spectral_error(S_fc, S_tr, k0, k1):

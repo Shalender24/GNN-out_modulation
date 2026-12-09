@@ -42,6 +42,7 @@ def fig_spectra(cfg, sp, out):
                        c=COLOR[m], label=LABEL[m])
             c.axhline(1, c="k", lw=.6)
             c.axvline(cfg["k_fine"], c="k", lw=.6, ls=":")
+            c.axvline(cfg["k_grid"], c="k", lw=.6, ls=":")
             c.set(xscale="log", title=f"{n}, day {d}")
             if i == 2:
                 c.set_xlabel("radial wavenumber")
@@ -87,7 +88,7 @@ def fig_tradeoff(cfg, sweep, out):
             c.axvline(1, c="k", lw=.6)
             c.set_title(f"{n}, day {d}")
             if i == 2:
-                c.set_xlabel("small-scale power retained")
+                c.set_xlabel(f"fine-scale power retained (k {cfg['k_fine']}-{cfg['k_grid'] - 1})")
         ax[i, 0].set_ylabel("RMSE change (%)")
     ax[0, 0].legend(fontsize=7)
     finish(fig, out / "tradeoff_2016.png")

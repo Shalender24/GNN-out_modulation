@@ -69,8 +69,8 @@ def test_wiener_restores_blurred_field():
     fuzzy = Fl.apply_gain(truth, blur)
     fixed = Fl.apply_gain(fuzzy, Fl.wiener_gain(H, 0.0))
     assert M.mse(fixed, truth) < 0.5 * M.mse(fuzzy, truth)
-    ret = lambda x: M.retention(Fl.spectrum(Fl.dft(x)), Fl.spectrum(Fl.dft(truth)), 40, 80)
-    assert ret(fuzzy) < 0.6 and abs(ret(fixed) - 1) < 0.1
+    ret = lambda x: M.retention(Fl.spectrum(Fl.dft(x)), Fl.spectrum(Fl.dft(truth)), 60, 120)
+    assert ret(fuzzy) < 0.3 and abs(ret(fixed) - 1) < 0.15   # one random field: allow sampling noise
 
 
 def test_mse_gain_recovers_analytic_wiener():

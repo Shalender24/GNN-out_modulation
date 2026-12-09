@@ -21,9 +21,10 @@ def score(W, F, tr, S_tr, cfg):
         x = Fl.apply_gain(None, W, F=F[i])
         e.append(M.mse(x, tr[i]))
         S = S + Fl.spectrum(Fl.dft(x)) / len(tr)
-    k = (cfg["k_fine"], cfg["k_max"])
-    return (float(np.sqrt(np.mean(e))), float(M.spectral_error(S, S_tr, *k)),
-            float(M.retention(S, S_tr, *k)))
+    return (float(np.sqrt(np.mean(e))),
+            float(M.spectral_error(S, S_tr, cfg["k_fine"], cfg["k_max"])),
+            float(M.retention(S, S_tr, cfg["k_fine"], cfg["k_grid"])),
+            float(M.retention(S, S_tr, cfg["k_grid"], cfg["k_max"] + 1)))
 
 
 def main():
@@ -53,9 +54,9 @@ def main():
             cand += [("REF", {}, ref)]
             rows = []
             for m, par, W in cand:
-                r, se, ret = score(W, F, tr, S_tr, cfg)
+                r, se, ret, grid = score(W, F, tr, S_tr, cfg)
                 rows.append(dict(field=name, lead=d, method=m, **par, rmse=r,
-                                 spectral_error=se, retention=ret))
+                                 spectral_error=se, retention=ret, retention_grid=grid))
             sweep += rows
             limit = rows[0]["rmse"] * (1 + cfg["rmse_budget"])
             entry = dict(H=H.tolist(), ref_gain=ref.tolist())
@@ -69,7 +70,8 @@ def main():
                 entry[m] = {k: best[k] for k in keys}
                 print(f"{name} day {d:2d} {m} {entry[m]}"
                       f"  RMSE {100 * (best['rmse'] / rows[0]['rmse'] - 1):+.1f}%"
-                      f"  retention {rows[0]['retention']:.2f} -> {best['retention']:.2f}",
+                      f"  fine-scale power {rows[0]['retention']:.2f} -> {best['retention']:.2f}"
+                      f"  grid-scale {rows[0]['retention_grid']:.1f} -> {best['retention_grid']:.1f}",
                       flush=True)
             final[f"{name}_{d}"] = entry
     D.OUT.mkdir(parents=True, exist_ok=True)

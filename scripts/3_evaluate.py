@@ -31,7 +31,7 @@ def main():
     frozen = json.loads(Path(a.final).read_text())
     dates = D.init_dates(cfg["test"], a.limit)
     n = len(dates)
-    k0, k1, b = cfg["k_fine"], cfg["k_max"], cfg["bootstrap"]
+    k0, kg, k1, b = cfg["k_fine"], cfg["k_grid"], cfg["k_max"], cfg["bootstrap"]
     idx = M.block_indices(n, b["n"], b["block"], b["seed"])
     # each row: how often each init date appears in that resample, as a weight
     sel = np.stack([np.bincount(i, minlength=n) for i in idx]) / n
@@ -51,11 +51,12 @@ def main():
                 for w, out in ((np.full((1, n), 1 / n), point), (sel, boot)):
                     Sf, St = w @ S, w @ S_tr
                     out[m] = dict(rmse=np.sqrt(w @ e), acc=w @ c,
-                                  retention=M.retention(Sf, St, k0, k1),
+                                  retention=M.retention(Sf, St, k0, kg),
+                                  retention_grid=M.retention(Sf, St, kg, k1 + 1),
                                   spectral_error=M.spectral_error(Sf, St, k0, k1))
             # the P2-vs-P1 rows test hypothesis H2 directly
             for m, base in (("P0", ""), ("P1", "P0"), ("P2", "P0"), ("REF", "P0"), ("P2", "P1")):
-                for q in ("rmse", "acc", "retention", "spectral_error"):
+                for q in ("rmse", "acc", "retention", "retention_grid", "spectral_error"):
                     row = dict(field=name, lead=d, method=m, versus=base, metric=q,
                                value=point[m][q][0])
                     if base:
